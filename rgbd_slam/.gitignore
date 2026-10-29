@@ -1,0 +1,11 @@
+.DS_Store
+**/__pycache__/
+*.pyc
+
+# RealSense / rosbag2 payloads (hundreds of MB–GB). Metadata YAML may still be tracked.
+rgbd_slam_data/bags/**/*.db3
+rgbd_slam_data/bags/nano_*/
+rgbd_slam_data/_tmp_blobs/
+
+# RTAB-Map SQLite DBs can be large; keep trajectories + notes instead.
+rgbd_slam_data/maps/*.db

@@ -1,0 +1,36 @@
+# OS / editor
+.DS_Store
+**/.DS_Store
+.ipynb_checkpoints/
+*.swp
+.vscode/
+.idea/
+
+# Python
+**/__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+
+# Large / regenerable sensor data (keep notes + trajectories in git)
+rgbd_slam/rgbd_slam_data/bags/**/*.db3
+rgbd_slam/rgbd_slam_data/bags/nano_*/
+rgbd_slam/rgbd_slam_data/_tmp_blobs/
+rgbd_slam/rgbd_slam_data/maps/*.db
+
+# Heavy local datasets / notebooks with embedded outputs
+Data/
+voData/
+puzzlebot_data/
+*.mp4
+Camera_Calibration.ipynb
+Monocular_Calibration.ipynb
+Monocular_Camera_Calibration.ipynb
+Stereo_Calibration.ipynb
+
+# Docker / mirror scratch (lives under $HOME/puzzlebot_rgbd_slam)

@@ -1,0 +1,20 @@
+# Default RTAB-Map / D435i profile for Phase 1 offline runs
+session:
+  color_width: 640
+  color_height: 480
+  fps: 15
+  align_depth: true
+  enable_imu: true
+
+topics:
+  # realsense2_camera (ROS 2 Humble) default-ish namespace
+  rgb: /camera/camera/color/image_raw
+  depth: /camera/camera/aligned_depth_to_color/image_raw
+  rgb_info: /camera/camera/color/camera_info
+  imu: /camera/camera/imu
+
+rtabmap:
+  approx_sync: true
+  visual_odometry: true
+  # Keep IMU fusion for Phase 1.5 once real bags include /camera/camera/imu
+  use_imu: false
