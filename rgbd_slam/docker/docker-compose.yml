@@ -1,0 +1,24 @@
+# M1 note: Docker Desktop cannot pass USB to Linux containers.
+# This stack runs under linux/amd64 (Rosetta/QEMU) for apt package compatibility.
+# Live D435i: use host Homebrew scripts or UTM USB passthrough (see README).
+#
+# Prefer scripts/run_host.sh which mounts ~/puzzlebot_rgbd_slam (avoids path spaces).
+services:
+  slam:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: puzzlebot-rgbd-slam:humble
+    container_name: puzzlebot_rgbd_slam
+    stdin_open: true
+    tty: true
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-42}
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+    volumes:
+      - ${MIRROR:-../}:/project:ro
+      - ${MIRROR:-..}/scripts:/ws/scripts:ro
+      - ${MIRROR:-..}/config:/ws/config:ro
+      - ${MIRROR:-..}/rgbd_slam_data:/ws/rgbd_slam_data
+    command: bash

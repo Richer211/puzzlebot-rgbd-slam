@@ -1,0 +1,31 @@
+# Allow bag replay to match sensor BestEffort subscribers (RTAB-Map qos:=2)
+/camera/camera/color/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
+/camera/camera/aligned_depth_to_color/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
+/camera/camera/color/camera_info:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
+/camera/color/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
+/camera/aligned_depth_to_color/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
+/camera/color/camera_info:
+  history: keep_last
+  depth: 10
+  reliability: best_effort
+  durability: volatile
