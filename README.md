@@ -15,11 +15,21 @@ with Intel RealSense D435i (Jetson Nano capture → Mac Docker / ROS 2 Humble �
 
 Details, run commands, and Phase 2 boundary: **[`rgbd_slam/README.md`](rgbd_slam/README.md)**.
 
-## Phase 1 result (validated)
+## Results (validated)
 
-- Hardware: Jetson Nano 2GB + D435i, recorded with RealSense Viewer (Motion off)
-- Pipeline: Viewer `.db3` → ROS 2 bag (depth aligned to color) → offline RTAB-Map
-- Example map: **44 nodes** (`rtabmap_20261027_234511`; see `rgbd_slam/rgbd_slam_data/notes/`)
+- Hardware: PuzzleBot + Jetson Nano 2GB + Intel RealSense D435i
+- Pipeline: on-robot / handheld `.db3` → ROS 2 bag (depth aligned to colour) → offline RTAB-Map in Docker
+- Handheld map example: **44 nodes**; **robot-mounted** drive example: **26 nodes** (~30 s, 640×480@15)
+
+### Robot-mounted SLAM (Nov 2026)
+
+Graph view (occupancy / trajectory) from `rtabmap_20261104_214621.db`:
+
+![RTAB-Map graph view from robot-mounted capture](rgbd_slam/docs/robot_slam_graph.png)
+
+Feature matching between keyframes (visual odometry front-end):
+
+![RTAB-Map feature matches between keyframes](rgbd_slam/docs/robot_slam_features.jpg)
 
 Large bags and `.db` map files are **not** in git (see `.gitignore`). Reproduce locally with the scripts under `rgbd_slam/`.
 
