@@ -595,8 +595,8 @@ def main():
                 plt.show()
     
         # Save the final trajectory
-        cv2.imwrite('./final_trajectory.png', trajectory_img)
-        print("\nVisual odometry completed. Trajectory saved to final_trajectory.png")
+        cv2.imwrite('./docs/vo/final_trajectory.png', trajectory_img)
+        print("\nVisual odometry completed. Trajectory saved to docs/vo/final_trajectory.png")
         
     
     except Exception as e:
