@@ -2,10 +2,10 @@
 
 把原来的 Monocular VO 升级为 **D435i RGB-D（+IMU 后续）SLAM**。  
 Phase 1 范围：**离线工具链** —— Jetson Nano 实采 + Mac M1 Docker（Ubuntu 22.04 / ROS 2 Humble）**离线 RTAB-Map**。  
-**Phase 2**：Nano 上车采集/控车，外机实时建图 —— 尚未实现。
+**车载采集 + 离线建图已打通**；Wi‑Fi **实时推流建图**仍为可选项（未做）。
 
 旧的 [`../Visual_Odometry_PuzzleBot.py`](../Visual_Odometry_PuzzleBot.py) 保留作 baseline，不迁入 ROS。  
-仓库名暂时仍用 PuzzleBot-VO；等 Phase 2 完成后再考虑是否改名。
+仓库名暂时仍用 PuzzleBot-VO。
 
 ## 我们写的 vs 第三方
 
@@ -32,8 +32,25 @@ Mac M1  →  Docker linux/amd64  →  convert → rosbag2  →  RTAB-Map offline
 rtabmap_*.db  (view in UTM / rtabmap-databaseViewer)
 ```
 
-**已验收示例：** Nano 第二次实采 → 转换后约 44s / 610 帧 → 地图 **44 nodes**  
-（见 `rgbd_slam_data/notes/rtabmap_20261027_234511.md`）。大 bag / `.db` 不进 git。
+**已验收示例：**
+
+| 采集方式 | 结果 |
+|----------|------|
+| 手持 Viewer | ~44 s → **44 nodes**（`notes/rtabmap_20261027_234511.md`） |
+| **车载** `record_rgbd_low` 640×480@15 | ~30 s → **26 nodes**（`rtabmap_20261104_214621`） |
+
+### 车载结果截图
+
+Graph 俯视轨迹 / 占据示意：
+
+![Robot-mounted RTAB-Map graph](docs/robot_slam_graph.png)
+
+关键帧特征匹配：
+
+![Robot-mounted feature matches](docs/robot_slam_features.jpg)
+
+大 bag / `.db` 不进 git；截图在 `docs/`。
+
 ## 重要限制（请先读）
 
 1. **Docker Desktop on Mac 无法把 USB 相机透传进 Linux 容器。**  
