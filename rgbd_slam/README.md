@@ -2,7 +2,7 @@
 
 Jetson Nano captures RealSense D435i RGB-D; a Mac (Docker, ROS 2 Humble) converts bags and runs **RTAB-Map** offline.
 
-Monocular VO baseline lives in the repo root (`Visual_Odometry_PuzzleBot.py`) and is not migrated into ROS.
+Monocular VO coursework baseline lives in [`../baseline/`](../baseline/) and is not migrated into ROS.
 
 ## Architecture
 

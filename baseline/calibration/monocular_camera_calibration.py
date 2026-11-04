@@ -13,8 +13,12 @@ from mpl_toolkits.mplot3d import Axes3D
 # For 3D visualization
 import open3d as o3d
 
-# Define the path to the calibration images
-path_to_data = '../Camera_Calibration'  # use relative path directly
+# Paths relative to this file / repo
+_CALIB_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.abspath(os.path.join(_CALIB_DIR, '..', '..'))
+
+# Checkerboard capture folder (place images here or change the path)
+path_to_data = os.path.join(_REPO_ROOT, 'Camera_Calibration')
 filenames = glob.glob(os.path.join(path_to_data, "*.jpg")) 
 n_files = len(filenames)
 
@@ -218,13 +222,13 @@ calibration_results = {
     'image_size': (IMG_W, IMG_H)
 }
 
-# Save as NumPy file for easy loading in other scripts
-np.save('camera_calibration.npy', calibration_results)
+npy_path = os.path.join(_CALIB_DIR, 'camera_calibration.npy')
+txt_path = os.path.join(_CALIB_DIR, 'camera_calibration.txt')
+np.save(npy_path, calibration_results)
 
-# Also save in a more human-readable format
-with open('camera_calibration.txt', 'w') as f:
+with open(txt_path, 'w') as f:
     f.write(f"Camera Matrix:\n{camera_matrix}\n\n")
     f.write(f"Distortion Coefficients:\n{distortion}\n\n")
     f.write(f"Image Size: {IMG_W} x {IMG_H}\n")
 
-print("Camera calibration parameters saved to 'camera_calibration.npy' and 'camera_calibration.txt'")
+print(f"Camera calibration parameters saved to:\n  {npy_path}\n  {txt_path}")
