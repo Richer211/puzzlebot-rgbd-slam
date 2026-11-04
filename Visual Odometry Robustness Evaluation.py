@@ -377,7 +377,7 @@ def test_vo_robustness(noise_levels=[0, 10, 20, 30], max_frames=100):
         position_errors[noise_level] = np.mean(errors)
         
         # Save final trajectory image
-        cv2.imwrite(f'trajectory_noise_{noise_level}.png', traj)
+        cv2.imwrite(f'docs/vo/trajectory_noise_{noise_level}.png', traj)
         
     return trajectories, position_errors
 
@@ -406,7 +406,7 @@ def visualize_results(trajectories, position_errors):
                     textcoords="offset points", xytext=(0,10), ha='center')
     
     plt.tight_layout()
-    plt.savefig('vo_noise_robustness_plot.png', dpi=300)
+    plt.savefig('docs/vo/vo_noise_robustness_plot.png', dpi=300)
     plt.show()
     
     # 2. Trajectory Comparison
@@ -424,7 +424,7 @@ def visualize_results(trajectories, position_errors):
     plt.grid(True)
     plt.axis('equal')
     plt.tight_layout()
-    plt.savefig('trajectory_comparison.png', dpi=300)
+    plt.savefig('docs/vo/trajectory_comparison.png', dpi=300)
     plt.show()
     
     # 3. Print numerical results

@@ -25,7 +25,8 @@ Includes an earlier **monocular visual odometry** baseline used before the RGB-D
 
 | Path | Description |
 |------|-------------|
-| [`rgbd_slam/`](rgbd_slam/) | Docker image, scripts, config, run notes |
+| [`rgbd_slam/`](rgbd_slam/) | Docker image, scripts, config, SLAM figures |
+| [`docs/vo/`](docs/vo/) | Monocular VO result plots |
 | [`Visual_Odometry_PuzzleBot.py`](Visual_Odometry_PuzzleBot.py) | Monocular VO baseline |
 | [`Monocular_Camera_Calibration.py`](Monocular_Camera_Calibration.py) | Camera calibration helpers |
 
