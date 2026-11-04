@@ -455,12 +455,16 @@ def main():
     Main function to run visual odometry on the PuzzleBot video
     """
     try:
-        # Define paths
-        ROOT = './'
-        video_path = '../nvcamtest_9755_s00_00000.mp4' 
-        vodata_dir = ROOT + '/voData'
-        frames_dir = vodata_dir + '/image_0'
-        calibration_file = ROOT + '/camera_calibration.txt'
+        # Define paths (repo root = ../../ from baseline/vo)
+        ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        video_path = os.path.join(ROOT, 'nvcamtest_9755_s00_00000.mp4')
+        vodata_dir = os.path.join(ROOT, 'voData')
+        frames_dir = os.path.join(vodata_dir, 'image_0')
+        calibration_file = os.path.join(
+            ROOT, 'baseline', 'calibration', 'camera_calibration.txt'
+        )
+        docs_vo = os.path.join(ROOT, 'docs', 'vo')
+        os.makedirs(docs_vo, exist_ok=True)
         
         # Setup directories
         os.makedirs(vodata_dir, exist_ok=True)
@@ -474,8 +478,8 @@ def main():
             print("Extracting more frames from video for better trajectory tracking...")
             if not os.path.exists(video_path):
                 alternative_paths = [
-                    ROOT + '/nvcamtest_9755_s00_00000.mp4',
-                    ROOT + '/../nvcamtest_9755_s00_00000.mp4'
+                    os.path.join(ROOT, 'nvcamtest_9755_s00_00000.mp4'),
+                    os.path.join(ROOT, '..', 'nvcamtest_9755_s00_00000.mp4'),
                 ]
                 for alt_path in alternative_paths:
                     if os.path.exists(alt_path):
@@ -595,8 +599,9 @@ def main():
                 plt.show()
     
         # Save the final trajectory
-        cv2.imwrite('./docs/vo/final_trajectory.png', trajectory_img)
-        print("\nVisual odometry completed. Trajectory saved to docs/vo/final_trajectory.png")
+        out_traj = os.path.join(docs_vo, 'final_trajectory.png')
+        cv2.imwrite(out_traj, trajectory_img)
+        print(f"\nVisual odometry completed. Trajectory saved to {out_traj}")
         
     
     except Exception as e:
