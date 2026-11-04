@@ -1,53 +1,40 @@
-# PuzzleBot VO → RGB-D SLAM
+# PuzzleBot RGB-D SLAM
 
-Monocular visual odometry baseline for PuzzleBot, plus **Phase 1** offline RGB-D SLAM
-with Intel RealSense D435i (Jetson Nano capture → Mac Docker / ROS 2 Humble → RTAB-Map).
+End-to-end **offline RGB-D SLAM** on a PuzzleBot mobile robot: Intel RealSense D435i capture on Jetson Nano, conversion to ROS 2 bags, and RTAB-Map mapping in Docker (ROS 2 Humble).
 
-> **Repo name:** keep `PuzzleBot-VO` for now. A rename (e.g. to emphasize RGB-D / VIO) can wait until Phase 2 (on-robot + live mapping) lands.
+Includes an earlier **monocular visual odometry** baseline used before the RGB-D upgrade.
 
-## What’s in this repository
+## Highlights
 
-| Path | Role |
-|------|------|
-| [`Visual_Odometry_PuzzleBot.py`](Visual_Odometry_PuzzleBot.py) | Original monocular VO baseline |
-| [`Monocular_Camera_Calibration.py`](Monocular_Camera_Calibration.py) | Calibration helpers |
-| [`rgbd_slam/`](rgbd_slam/) | **Phase 1** Docker + scripts + notes for RGB-D offline SLAM |
+- Robot-mounted and handheld D435i capture on Jetson Nano 2GB
+- Viewer / SDK `.db3` → ROS 2 bag (depth aligned to colour)
+- Offline RTAB-Map in a reproducible Docker image
+- Validated maps: handheld **44 nodes**; on-robot drive **26 nodes** (~30 s @ 640×480 / 15 FPS)
 
-Details, run commands, and Phase 2 boundary: **[`rgbd_slam/README.md`](rgbd_slam/README.md)**.
+## Results
 
-## Results (validated)
+**Graph / occupancy (on-robot run)**
 
-- Hardware: PuzzleBot + Jetson Nano 2GB + Intel RealSense D435i
-- Pipeline: on-robot / handheld `.db3` → ROS 2 bag (depth aligned to colour) → offline RTAB-Map in Docker
-- Handheld map example: **44 nodes**; **robot-mounted** drive example: **26 nodes** (~30 s, 640×480@15)
+![RTAB-Map graph view](rgbd_slam/docs/robot_slam_graph.png)
 
-### Robot-mounted SLAM (Nov 2026)
+**Keyframe feature matches**
 
-Graph view (occupancy / trajectory) from `rtabmap_20261104_214621.db`:
+![Feature matches](rgbd_slam/docs/robot_slam_features.jpg)
 
-![RTAB-Map graph view from robot-mounted capture](rgbd_slam/docs/robot_slam_graph.png)
+## Repository layout
 
-Feature matching between keyframes (visual odometry front-end):
+| Path | Description |
+|------|-------------|
+| [`rgbd_slam/`](rgbd_slam/) | Docker image, scripts, config, run notes |
+| [`Visual_Odometry_PuzzleBot.py`](Visual_Odometry_PuzzleBot.py) | Monocular VO baseline |
+| [`Monocular_Camera_Calibration.py`](Monocular_Camera_Calibration.py) | Camera calibration helpers |
 
-![RTAB-Map feature matches between keyframes](rgbd_slam/docs/robot_slam_features.jpg)
+Setup and commands: [`rgbd_slam/README.md`](rgbd_slam/README.md).
 
-Large bags and `.db` map files are **not** in git (see `.gitignore`). Reproduce locally with the scripts under `rgbd_slam/`.
+## Stack
 
-## Authorship vs third-party
+**Project code:** Docker wiring, record/convert/mapping scripts, configs, notes.
 
-**Implemented in this project (ours):**
+**Dependencies:** [librealsense](https://github.com/IntelRealSense/librealsense), [ROS 2 Humble](https://docs.ros.org/en/humble/), [realsense2_camera](https://github.com/IntelRealSense/realsense-ros), [rtabmap_ros](https://github.com/introlab/rtabmap_ros).
 
-- Docker image wiring (`rgbd_slam/docker/`)
-- Host/container scripts (`rgbd_slam/scripts/`), including Viewer→ROS 2 conversion and offline RTAB-Map runner
-- Config + capture/run notes
-- Integration path from the monocular VO baseline to RGB-D offline SLAM
-
-**Used as dependencies (not authored here):**
-
-- [Intel librealsense](https://github.com/IntelRealSense/librealsense) / RealSense Viewer
-- [ROS 2 Humble](https://docs.ros.org/en/humble/)
-- [`realsense2_camera`](https://github.com/IntelRealSense/realsense-ros), [`rtabmap_ros`](https://github.com/introlab/rtabmap_ros)
-
-## License / course context
-
-Student / portfolio robotics project. Third-party packages keep their own licenses.
+Large bag and map database files are gitignored; keep them under `~/puzzlebot_rgbd_slam/` locally.
