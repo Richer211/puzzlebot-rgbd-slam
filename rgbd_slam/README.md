@@ -21,11 +21,24 @@ RTAB-Map offline  →  rtabmap_*.db  (view with rtabmap-databaseViewer)
 | Capture | Result |
 |---------|--------|
 | Handheld Viewer | ~44 s → **44 nodes** |
-| On-robot, 640×480@15 | ~30 s → **26 nodes** |
+| On-robot, 640×480@15 | ~30 s → **26 stored nodes**. The SD card wrote ~17 MB/s, frames were dropped, and the map split. |
+| On-robot loop, 424×240@15 | 202 s, 3032 frames → **202 stored / 70 linked** poses, one graph, path **5.14 m**, loop closure (node 183 ↔ 21) |
 
-![Graph view](docs/robot_slam_graph.png)
+Top-down trajectory. Green is the start, the open circle is the end (~5 cm apart), and the short red link is the loop closure.
 
-![Feature matches](docs/robot_slam_features.jpg)
+![Top-down trajectory](docs/loop_trajectory.png)
+
+Loop closure: the same view at t = 183 s (left) and t = 21 s (right).
+
+![Loop-closure matches](docs/loop_closure_match.jpg)
+
+Assembled cloud from the 70 linked nodes.
+
+![Assembled cloud](docs/loop_cloud.jpg)
+
+Occupancy grid from the same map, 5 cm cells. White is free, black is occupied, gray is unknown.
+
+![Occupancy grid](docs/loop_grid.png)
 
 ## Limits
 
@@ -74,7 +87,7 @@ bash /ws/scripts/07_convert_realsense_viewer_bag.sh \
 bash /ws/scripts/04_rtabmap_offline.sh /ws/rgbd_slam_data/bags/<name>_ros2
 ```
 
-On Nano 2GB prefer **640×480 @ 15 FPS**, Motion/IMU off while recording.
+On Nano 2GB record **424×240 @ 15 FPS**. Raw 640×480 RGB-D is about 23 MB/s; this board's SD card sustained about 17 MB/s and dropped frames. This map is RGB-D only (`config/rtabmap_reset.ini`, `Odom/ResetCountdown=1`). Pass it with `RTAB_CFG=/ws/config/rtabmap_reset.ini`.
 
 ## Scripts
 

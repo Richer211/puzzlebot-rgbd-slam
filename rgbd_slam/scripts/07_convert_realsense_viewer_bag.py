@@ -22,7 +22,7 @@ from rosbag2_py import (
     StorageOptions,
     TopicMetadata,
 )
-from sensor_msgs.msg import CameraInfo, Image
+from sensor_msgs.msg import CameraInfo, Image, Imu
 from std_msgs.msg import Header
 from tf2_msgs.msg import TFMessage
 
@@ -32,6 +32,7 @@ DEPTH_TOPIC = "/camera/camera/aligned_depth_to_color/image_raw"
 COLOR_INFO = "/camera/camera/color/camera_info"
 DEPTH_INFO = "/camera/camera/aligned_depth_to_color/camera_info"
 TF_TOPIC = "/tf_static"
+IMU_TOPIC = "/camera/camera/imu"
 
 QOS_VOLATILE_RELIABLE = (
     "- history: 3\n  depth: 10\n  reliability: 1\n  durability: 2\n"
@@ -91,7 +92,16 @@ def _static_tf(stamp: Time) -> TFMessage:
     return out
 
 
-def convert(src_db3: Path, out_dir: Path) -> None:
+def _imu_msg(gyro, accel, stamp: Time, frame_id: str) -> Imu:
+    msg = Imu()
+    msg.header = Header(stamp=stamp, frame_id=frame_id)
+    msg.orientation_covariance[0] = -1.0
+    msg.angular_velocity.x, msg.angular_velocity.y, msg.angular_velocity.z = gyro
+    msg.linear_acceleration.x, msg.linear_acceleration.y, msg.linear_acceleration.z = accel
+    return msg
+
+
+def convert(src_db3: Path, out_dir: Path, with_imu: bool = False) -> None:
     if not src_db3.is_file():
         raise FileNotFoundError(src_db3)
     if out_dir.exists():
@@ -101,6 +111,12 @@ def convert(src_db3: Path, out_dir: Path) -> None:
     pipeline = rs.pipeline()
     config = rs.config()
     config.enable_device_from_file(str(src_db3), repeat_playback=False)
+    # Recordings may list Gyro/Accel profiles with zero frames, which stalls the pipeline.
+    config.enable_stream(rs.stream.color)
+    config.enable_stream(rs.stream.depth)
+    if with_imu:
+        config.enable_stream(rs.stream.accel)
+        config.enable_stream(rs.stream.gyro)
     profile = pipeline.start(config)
     playback = profile.get_device().as_playback()
     playback.set_real_time(False)
@@ -120,7 +136,7 @@ def convert(src_db3: Path, out_dir: Path) -> None:
         (COLOR_INFO, "sensor_msgs/msg/CameraInfo", QOS_VOLATILE_RELIABLE),
         (DEPTH_INFO, "sensor_msgs/msg/CameraInfo", QOS_VOLATILE_RELIABLE),
         (TF_TOPIC, "tf2_msgs/msg/TFMessage", QOS_TRANSIENT_LOCAL),
-    ):
+    ) + (((IMU_TOPIC, "sensor_msgs/msg/Imu", QOS_VOLATILE_RELIABLE),) if with_imu else ()):
         writer.create_topic(
             TopicMetadata(
                 name=name,
@@ -134,6 +150,9 @@ def convert(src_db3: Path, out_dir: Path) -> None:
     n_depth = 0
     wrote_tf = False
     origin_ms = None
+    last_ms = None
+    n_imu = 0
+    last_accel = None
     t0 = time.time()
     # Playback end is signaled by runtime error on wait_for_frames.
     while True:
@@ -143,6 +162,26 @@ def convert(src_db3: Path, out_dir: Path) -> None:
             break
         if not frames:
             break
+        if with_imu:
+            for f in frames:
+                if not f.is_motion_frame():
+                    continue
+                d = f.as_motion_frame().get_motion_data()
+                xyz = (float(d.x), float(d.y), float(d.z))
+                if f.get_profile().stream_type() == rs.stream.accel:
+                    last_accel = xyz
+                    continue
+                # Gyro drives the output rate; pair it with the latest accel sample.
+                if last_accel is None or origin_ms is None:
+                    continue
+                rel_ms = float(f.get_timestamp()) - origin_ms
+                if rel_ms < 0:
+                    continue
+                imu = _imu_msg(xyz, last_accel, _stamp_from_ms(rel_ms), "camera_link")
+                writer.write(IMU_TOPIC, serialize_message(imu), _ns_from_ms(rel_ms))
+                n_imu += 1
+        if not frames.get_color_frame() or not frames.get_depth_frame():
+            continue
         aligned = align.process(frames)
         color_frame = aligned.get_color_frame()
         depth_frame = aligned.get_depth_frame()
@@ -150,6 +189,9 @@ def convert(src_db3: Path, out_dir: Path) -> None:
             continue
 
         ts_ms = float(color_frame.get_timestamp())
+        if ts_ms == last_ms:
+            continue
+        last_ms = ts_ms
         if origin_ms is None:
             origin_ms = ts_ms
         rel_ms = ts_ms - origin_ms
@@ -213,16 +255,21 @@ def convert(src_db3: Path, out_dir: Path) -> None:
     dt = time.time() - t0
     print(f"Wrote: {out_dir}")
     print(f"  color/depth frames: {n_color}/{n_depth} in {dt:.1f}s")
+    if with_imu:
+        print(f"  imu messages: {n_imu}")
     if n_color < 10 or n_depth < 10:
         raise SystemExit("Too few frames; conversion looks wrong")
+    if with_imu and n_imu < 10:
+        raise SystemExit("Too few IMU messages; recording may lack motion data")
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("src_db3", type=Path, help="RealSense Viewer .db3 path")
     ap.add_argument("out_dir", type=Path, help="Output rosbag2 directory")
+    ap.add_argument("--imu", action="store_true", help="Also write Accel+Gyro as sensor_msgs/Imu")
     args = ap.parse_args()
-    convert(args.src_db3, args.out_dir)
+    convert(args.src_db3, args.out_dir, with_imu=args.imu)
     return 0
 
 
