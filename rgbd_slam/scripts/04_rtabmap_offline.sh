@@ -62,8 +62,22 @@ rclpy.spin(node)
 TFPUB
 TF_PID=$!
 
+IMU_PID=""
+LAUNCH_EXTRA=()
+if [[ "${USE_IMU:-0}" == "1" ]]; then
+  # RTAB-Map needs orientation in the Imu message; derive it from raw gyro+accel.
+  ros2 run imu_filter_madgwick imu_filter_madgwick_node --ros-args \
+    -p use_mag:=false -p publish_tf:=false -p world_frame:=enu -p use_sim_time:=true \
+    -r imu/data_raw:=/camera/camera/imu -r imu/data:=/imu/data &
+  IMU_PID=$!
+  LAUNCH_EXTRA=(imu_topic:=/imu/data wait_imu_to_init:=true)
+fi
+if [[ -n "${RTAB_CFG:-}" ]]; then
+  LAUNCH_EXTRA+=(cfg:="${RTAB_CFG}")
+fi
+
 # Do not set odom_frame_id — let rtabmap subscribe to /rtabmap/odom from rgbd_odometry.
-ros2 launch rtabmap_launch rtabmap.launch.py \
+ros2 launch rtabmap_launch rtabmap.launch.py "${LAUNCH_EXTRA[@]}" \
   args:="--delete_db_on_start" \
   database_path:="${DB_PATH}" \
   frame_id:=camera_link \
@@ -82,6 +96,7 @@ RTAB_PID=$!
 cleanup() {
   kill -INT "${RTAB_PID}" 2>/dev/null || true
   kill -INT "${TF_PID}" 2>/dev/null || true
+  [[ -n "${IMU_PID}" ]] && kill -INT "${IMU_PID}" 2>/dev/null || true
   sleep 1
   kill -TERM "${RTAB_PID}" 2>/dev/null || true
   kill -TERM "${TF_PID}" 2>/dev/null || true

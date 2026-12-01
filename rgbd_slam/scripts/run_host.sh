@@ -15,6 +15,7 @@ mkdir -p "${MIRROR}/rgbd_slam_data/bags" "${MIRROR}/rgbd_slam_data/maps" "${MIRR
 CMD="${*:-bash}"
 docker run --rm -it --platform=linux/amd64 \
   -e ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-42}" \
+  -e WITH_IMU="${WITH_IMU:-0}" -e USE_IMU="${USE_IMU:-0}" -e RTAB_CFG="${RTAB_CFG:-}" \
   -v "${MIRROR}/rgbd_slam_data:/ws/rgbd_slam_data" \
   -v "${MIRROR}/scripts:/ws/scripts:ro" \
   -v "${MIRROR}/config:/ws/config:ro" \

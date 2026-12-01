@@ -29,7 +29,11 @@ except ImportError:
     subprocess.check_call([sys.executable, "-m", "pip", "install", "--quiet", "pyrealsense2"])
 PY
 
-python3 /ws/scripts/07_convert_realsense_viewer_bag.py "${SRC}" "${OUT}"
+IMU_FLAG=""
+if [[ "${WITH_IMU:-0}" == "1" ]]; then
+  IMU_FLAG="--imu"
+fi
+python3 /ws/scripts/07_convert_realsense_viewer_bag.py "${SRC}" "${OUT}" ${IMU_FLAG}
 echo "---- ros2 bag info ----"
 ros2 bag info "${OUT}" | head -n 40
 echo "OK: ${OUT}"

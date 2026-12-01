@@ -9,17 +9,25 @@ An earlier **monocular visual odometry** coursework baseline is kept under [`bas
 - Robot-mounted and handheld D435i capture on Jetson Nano 2GB
 - Viewer / SDK `.db3` → ROS 2 bag (depth aligned to colour)
 - Offline RTAB-Map in a reproducible Docker image
-- Validated maps: handheld **44 nodes**; on-robot drive **26 nodes** (~30 s @ 640×480 / 15 FPS)
+- Loop-closure map: **424×240 @ 15 FPS**, 202 s, **70 linked poses**, path **5.14 m**, closure between t = 183 s and t = 21 s
 
 ## Results
 
-**Graph / occupancy (on-robot run)**
+On-robot loop (424×240, ~202 s). One pose graph. Green is the start, the open circle is the end (~5 cm apart), and the short red link is the loop closure.
 
-![RTAB-Map graph view](rgbd_slam/docs/robot_slam_graph.png)
+![Top-down trajectory](rgbd_slam/docs/loop_trajectory.png)
 
-**Keyframe feature matches**
+Loop closure: node 183 (t = 183 s) matched to node 21 (t = 21 s).
 
-![Feature matches](rgbd_slam/docs/robot_slam_features.jpg)
+![Loop-closure matches](rgbd_slam/docs/loop_closure_match.jpg)
+
+Assembled cloud from the 70 linked nodes. The floor and walls meet in a single surface.
+
+![Assembled cloud](rgbd_slam/docs/loop_cloud.jpg)
+
+Occupancy grid from the same map, 5 cm cells. White is free, black is occupied, gray is unknown.
+
+![Occupancy grid](rgbd_slam/docs/loop_grid.png)
 
 ## Repository layout
 
