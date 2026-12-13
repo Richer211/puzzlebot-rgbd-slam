@@ -29,6 +29,12 @@ Occupancy grid from the same map, 5 cm cells. White is free, black is occupied, 
 
 ![Occupancy grid](rgbd_slam/docs/loop_grid.png)
 
+## Unity viewer
+
+The 70 linked poses are replayed in 3D in [vision-unity-showcase](https://github.com/Richer211/vision-unity-showcase) (`PuzzleBotTrajectory` scene): orbit, top-down and chase cameras, with the loop closure from node 183 to node 21.
+
+![PuzzleBot trajectory in Unity](https://raw.githubusercontent.com/Richer211/vision-unity-showcase/main/docs/media/puzzlebot_trajectory.gif)
+
 ## Repository layout
 
 | Path | Description |
