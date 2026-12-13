@@ -116,6 +116,7 @@ Live Wi-Fi streaming and on-host RTAB-Map visualization while driving are not in
 rgbd_slam/
   docker/            Dockerfile, compose, entrypoint
   scripts/           capture / convert / map
+  export/            pose file for the Unity showcase
   config/            topics and QoS
   docs/              result figures
   rgbd_slam_data/
